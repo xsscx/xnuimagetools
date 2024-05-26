@@ -1,0 +1,115 @@
+name: build-and-test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-test-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash --noprofile --norc {0}
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  tooling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test validator
+        run: |
+          set -euo pipefail
+          python3 -W error -m unittest contrib/scripts/test_validate_generated_images.py
+          python3 -W error -m compileall -q contrib/scripts .github/scripts
+      - name: Reject retired behavior
+        shell: python3 -W error {0}
+        run: |
+          import os, re, subprocess
+          from pathlib import Path
+
+          retired = re.compile(r"fuzz|mutat|corrupt|fault.inject|\.random\(", re.I)
+          swift_terms = re.compile(r"\b(?:nonmutating|mutating|fileReadCorruptFile)\b")
+          paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.swift", ".github/scripts/*.sh"])
+          failed = False
+          for name in paths.rstrip(b"\0").split(b"\0"):
+              path = Path(os.fsdecode(name))
+              for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  text = swift_terms.sub(" ", line) if path.suffix == ".swift" else line
+                  if retired.search(text):
+                      print(f"{path}:{number}: {line}")
+                      failed = True
+          if failed:
+              raise SystemExit("Retired generation behavior is present")
+
+  build-and-generate:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify warning settings for all targets
+        run: .github/scripts/strict-build.sh python3 -W error .github/scripts/check-build-settings.py
+      - name: Build iOS simulator in Debug and Release
+        run: |
+          set -euo pipefail
+          for config in Debug Release; do
+            .github/scripts/strict-build.sh xcodebuild build \
+              -project 'XNU Image Generator for iOS/XNU Image Generator for iOS.xcodeproj' \
+              -scheme 'XNU Image Generator for iOS' \
+              -configuration "$config" \
+              -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO
+          done
+      - name: Build watchOS simulator in Debug and Release
+        run: |
+          set -euo pipefail
+          for config in Debug Release; do
+            .github/scripts/strict-build.sh xcodebuild build \
+              -project 'XNU Image Generator for Watch/XNU Image Generator.xcodeproj' \
+              -scheme 'XNU Image Generator Watch App' \
+              -configuration "$config" \
+              -destination 'generic/platform=watchOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO
+          done
+      - name: Generate and compare Debug and Release Catalyst images
+        run: |
+          set -euo pipefail
+          .github/scripts/generate-clean-images.sh "$RUNNER_TEMP/debug-images" both Debug
+          .github/scripts/generate-clean-images.sh generated-images both
+          diff -qr "$RUNNER_TEMP/debug-images" generated-images
+      - name: Upload QA corpus
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: clean-image-qa-${{ github.sha }}
+          path: generated-images
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check out iccDEV for Color Lab
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: InternationalColorConsortium/iccDEV
+          ref: 6a5b54bbb541f7cc25d133eeed0ec353926bec63
+          path: ColorLab/Dependencies/iccDEV
+          persist-credentials: false
+      - name: Build Color Lab for iOS Simulator in Debug and Release
+        run: |
+          set -euo pipefail
+          ICCDEV_ROOT="$PWD/ColorLab/Dependencies/iccDEV" \
+            .github/scripts/strict-build.sh ColorLab/prepare.sh simulator
+          for config in Debug Release; do
+            .github/scripts/strict-build.sh xcodebuild build \
+              -workspace 'XNU Image Tools.xcworkspace' -scheme ColorLab \
+              -configuration "$config" -destination 'generic/platform=iOS Simulator' \
+              ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
+          done

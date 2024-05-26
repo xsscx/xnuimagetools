@@ -1,0 +1,33 @@
+Color Lab sample TIFFs
+
+MetaCow artwork created by the Munsell Color Science Laboratory,
+Rochester Institute of Technology (RIT), 2004.
+
+ICC Hybrid Multi-Spectral Encoding
+https://github.com/InternationalColorConsortium/ics
+Revision 715df3b448e6ee10f98260ef334225f64f8bd9b2
+Directory packages/HybridMultiSpectralEncoding
+Copyright (c) 2024-2026 The International Color Consortium. All rights reserved.
+See ICS-LICENSE.txt and section 9 of the package README.
+
+81-band-cows.tif     Data/smCows380_5_780.tif
+36-band-cows.tif     Results/Ref_smCows.tif
+
+The 81-band image stores reflectance from 380 to 780 nm at 5 nm intervals.
+The 36-band image was reconstructed locally using iccApplyProfiles and
+scenarios S1 and S2. It spans 380 to 730 nm at 10 nm intervals. The hybrid
+encoding and decoding can change the values at shared wavelengths.
+
+iccDEV
+https://github.com/InternationalColorConsortium/iccDEV
+Revision 30f462988dd46d61c0b890097982c38fc6db5b69
+See iccDEV-LICENSE.txt.
+
+8-channel-icon.tif       Testing/hybrid/Data/MS_smCowsIcon.tif
+6-channel-overprint.tif  Testing/mcs/CMYKSS-Numbered-Overprint.tif
+5-channel-shirt.tif      Testing/hybrid/Data/TShirtDesignCMYKW.tif
+
+The TIFFs retain their embedded profiles and copyright notices.
+The overprint profile is U.S. Web Coated (SWOP) v2, Copyright 2000 Adobe
+Systems, Inc. The shirt profile is CMYK-W_Overprint_Profile.icc,
+Copyright X-Rite, Inc.
