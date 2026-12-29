@@ -41,11 +41,10 @@ struct SpectrumPlot: View {
             VStack(spacing: 6) {
                 GeometryReader { proxy in
                     graph(size: proxy.size, low: low, high: high)
-                        .contentShape(Rectangle())
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { event in
-                            let fraction = event.location.x / max(proxy.size.width, 1)
+                        .horizontalSelection { position in
+                            let fraction = position / max(proxy.size.width, 1)
                             index = Int((min(1, max(0, fraction)) * CGFloat(last)).rounded())
-                        })
+                        }
                 }
                 .frame(height: 122)
                 HStack(spacing: 0) {

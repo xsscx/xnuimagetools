@@ -267,8 +267,12 @@ actor Renderer {
         return preview
     }
 
-    func benchmark(repeats: Int) throws -> Data {
-        try LabBenchmark.run(repeats: repeats)
+    func benchmark(repeats: Int, saveTo url: URL) throws -> Measurements {
+        try clear(url)
+        let data = try LabBenchmark.run(repeats: repeats)
+        let measurements = try JSONDecoder().decode(Measurements.self, from: data)
+        try data.write(to: url, options: .atomic)
+        return measurements
     }
 }
 

@@ -37,6 +37,14 @@ enum ExportFormat: String, Codable, CaseIterable {
     case png, tiff, jpg
 
     var label: String { self == .jpg ? "JPEG" : rawValue.uppercased() }
+
+    var contentType: UTType {
+        switch self {
+        case .png: .png
+        case .jpg: .jpeg
+        case .tiff: .tiff
+        }
+    }
 }
 
 enum TIFFDepth: String, Codable, CaseIterable {
@@ -114,9 +122,8 @@ enum ImportFailure: String, LocalizedError {
 enum ImportedFile {
     case photo(Data), profile(RGBProfile), cube(Cube), settings(Adjustments, PreviewMode)
 
-    static var types: [UTType] {
-        [.image, .json] + ["icc", "icm", "cube"].compactMap { UTType(filenameExtension: $0) }
-    }
+    static let profileTypes = ["icc", "icm"].compactMap { UTType(filenameExtension: $0) }
+    static let types: [UTType] = [.image, .json] + profileTypes + [UTType(filenameExtension: "cube")].compactMap { $0 }
 
     static func read(_ url: URL) throws -> ImportedFile {
         let access = url.startAccessingSecurityScopedResource()

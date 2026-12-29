@@ -2,6 +2,39 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
+// Share a snapshot without asking the system to look up a file provider for a local URL.
+struct StudioFile: Transferable {
+    static let icc = UTType(filenameExtension: "icc") ?? .data
+    let data: Data
+    let name: String
+    let type: UTType
+
+    // The system sheet omits Copy for in-memory profiles and reports.
+    @MainActor func copy() {
+        let provider = NSItemProvider()
+        provider.suggestedName = name
+        provider.registerDataRepresentation(for: type, visibility: .all) { completion in
+            completion(data, nil)
+            return nil
+        }
+        UIPasteboard.general.itemProviders = [provider]
+    }
+
+    private static func representation(_ type: UTType) -> some TransferRepresentation<StudioFile> {
+        DataRepresentation(exportedContentType: type) { (file: Self) in file.data }
+            .exportingCondition { $0.type == type }
+            .suggestedFileName { $0.name }
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        representation(.png)
+        representation(.jpeg)
+        representation(.tiff)
+        representation(icc)
+        representation(.json)
+    }
+}
+
 struct StudioView: View {
     @Bindable var lab: Lab
     private var mode: PreviewMode {
@@ -129,7 +162,7 @@ struct StudioView: View {
     }
 
     func importICC() {
-        fileTypes = ["icc", "icm"].compactMap { UTType(filenameExtension: $0) }
+        fileTypes = ImportedFile.profileTypes
         importing = true
     }
 }
@@ -189,11 +222,22 @@ private extension StudioView {
             .disabled(lab.preview == nil)
             Menu {
                 saveToPhotos
-                ShareLink(item: lab.imageURL) {
-                    Label(lab.panel.title + " " + lab.adjustments.format.label, systemImage: "photo")
+                if let preview = lab.preview {
+                    let image = StudioFile(data: preview.imageData, name: lab.imageURL.lastPathComponent,
+                                           type: lab.adjustments.format.contentType)
+                    ShareLink(item: image, preview: SharePreview(image.name)) {
+                        Label(lab.panel.title + " " + lab.adjustments.format.label, systemImage: "photo")
+                    }
+                    let profile = adjustmentFile(preview)
+                    shareICC(profile, title: "Adjustment ICC link")
+                    let report = StudioFile(data: preview.report, name: lab.reportURL.lastPathComponent, type: .json)
+                    ShareLink(item: report, preview: SharePreview(report.name)) {
+                        Label("Render report", systemImage: "doc.text")
+                    }
+                    Divider()
+                    Button("Copy adjustment ICC", systemImage: "doc.on.doc", action: profile.copy)
+                    Button("Copy render report", systemImage: "doc.on.doc", action: report.copy)
                 }
-                ShareLink(item: lab.linkURL) { Label("Adjustment ICC link", systemImage: "cube") }
-                ShareLink(item: lab.reportURL) { Label("Render report", systemImage: "doc.text") }
             } label: {
                 Label("Share", systemImage: "square.and.arrow.up").labelStyle(.iconOnly)
                     .frame(width: 38, height: 38)
@@ -334,10 +378,9 @@ private extension StudioView {
                     .padding(12).frame(maxHeight: .infinity, alignment: .top)
                 }
             }
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged {
-                split = max(0.05, min(0.95, $0.location.x / max(1, geo.size.width)))
-            })
+            .horizontalSelection { position in
+                split = max(0.05, min(0.95, position / max(1, geo.size.width)))
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Source and edited comparison")
             .accessibilityValue("\(Int(split * 100)) percent source")

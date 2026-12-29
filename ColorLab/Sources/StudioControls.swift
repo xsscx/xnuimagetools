@@ -1,6 +1,16 @@
 import SwiftUI
 
 extension StudioView {
+    func adjustmentFile(_ preview: Preview) -> StudioFile {
+        StudioFile(data: preview.adjustmentLink, name: lab.linkURL.lastPathComponent, type: StudioFile.icc)
+    }
+
+    func shareICC(_ file: StudioFile, title: String) -> some View {
+        ShareLink(item: file, preview: SharePreview(file.name)) {
+            Label(title, systemImage: "cube")
+        }
+    }
+
     private enum Conversion: String, CaseIterable {
         case direct = "Direct", proof = "Proof", assign = "Assign"
     }
@@ -69,7 +79,8 @@ extension StudioView {
             }.font(.subheadline)
             Slider(value: Binding(get: { value.wrappedValue }, set: {
                 showEdits()
-                value.wrappedValue = ($0 * 100).rounded() / 100
+                let rounded = ($0 * 100).rounded() / 100
+                if rounded != value.wrappedValue { value.wrappedValue = rounded }
             }), in: range) { Text(title) }
         }
     }
@@ -215,8 +226,9 @@ extension StudioView {
             saveToPhotos.buttonStyle(.borderedProminent)
             Text("The ICC DeviceLink saves only the adjustment sliders, excluding proof and imported LUTs.")
                 .font(.footnote).foregroundStyle(.secondary)
-            ShareLink(item: lab.linkURL) { Label("Save adjustments as ICC", systemImage: "cube") }
-                .disabled(!lab.canShare)
+            if let preview = lab.preview {
+                shareICC(adjustmentFile(preview), title: "Save adjustments as ICC").disabled(!lab.canShare)
+            }
         }.panel().disabled(lab.loading || lab.renderError != nil)
     }
 }

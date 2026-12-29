@@ -109,12 +109,6 @@ final class Lab {
     var reportURL: URL { folder.appending(path: "ColorLab.json") }
     var benchmarkURL: URL { documents.appending(path: "Benchmark.json") }
 
-    private func clear(_ url: URL) throws {
-        if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
-        }
-    }
-
     func select(_ item: PhotosPickerItem? = nil, urls: [URL] = [], reset: Bool = false,
                 fromDocuments: Bool = false, spectrum: SpectrumHandoff? = nil) {
         loadTask?.cancel()
@@ -142,7 +136,8 @@ final class Lab {
                       fromDocuments: Bool, spectrum: SpectrumHandoff?) async {
         do {
             try Task.checkCancellation()
-            try clear(folder)
+            try await renderer.clear(folder)
+            try Task.checkCancellation()
             if let item {
                 guard let data = try await item.loadTransferable(type: Data.self) else {
                     throw RenderError.decode
@@ -229,20 +224,17 @@ final class Lab {
         renderError = nil
         renderTask = Task {
             do {
-                try Task.checkCancellation()
-                try clear(folder)
                 if !immediate { try await Task.sleep(for: .milliseconds(150)) }
+                try await renderer.clear(folder)
+                try Task.checkCancellation()
                 let result = try await renderer.render(files: files, controls: adjustments,
                                                        mode: exportMode, previous: preview)
                 try Task.checkCancellation()
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try result.imageData.write(to: imageURL, options: .atomic)
-                try result.adjustmentLink.write(to: linkURL, options: .atomic)
-                try result.report.write(to: reportURL, options: .atomic)
+                try await renderer.save(result, image: imageURL, link: linkURL, report: reportURL)
+                try Task.checkCancellation()
                 preview = result
             } catch {
                 guard !Task.isCancelled else { return }
-                try? clear(folder)
                 preview = nil
                 renderError = error.localizedDescription
             }
@@ -258,14 +250,36 @@ final class Lab {
         Task {
             defer { measuring = false }
             do {
-                try clear(benchmarkURL)
-                let data = try await renderer.benchmark(repeats: repeats)
-                let measurements = try JSONDecoder().decode(Measurements.self, from: data)
-                try data.write(to: benchmarkURL, options: .atomic)
-                results = measurements
+                results = try await renderer.benchmark(repeats: repeats, saveTo: benchmarkURL)
             } catch {
                 benchmarkError = error.localizedDescription
             }
+        }
+    }
+}
+
+// Serialize file changes with rendering, off the UI thread. The report marks a complete preview.
+extension Renderer {
+    func clear(_ url: URL) throws {
+        try Task.checkCancellation()
+        if FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    func save(_ preview: Preview, image: URL, link: URL, report: URL) throws {
+        try Task.checkCancellation()
+        let folder = report.deletingLastPathComponent()
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try preview.imageData.write(to: image, options: .atomic)
+            try Task.checkCancellation()
+            try preview.adjustmentLink.write(to: link, options: .atomic)
+            try Task.checkCancellation()
+            try preview.report.write(to: report, options: .atomic)
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            throw error
         }
     }
 }
@@ -356,6 +370,16 @@ struct LabView: View {
 }
 
 extension View {
+    // Keep vertical movement available to the surrounding ScrollView.
+    func horizontalSelection(_ select: @escaping (CGFloat) -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture { point in select(point.x) }
+            .simultaneousGesture(DragGesture().onChanged { drag in
+                guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                select(drag.location.x)
+            })
+    }
+
     func panel() -> some View {
         padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
