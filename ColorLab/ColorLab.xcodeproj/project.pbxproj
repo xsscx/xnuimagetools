@@ -308,6 +308,7 @@
         B90000000000000000000001 /* Debug */ = {
             isa = XCBuildConfiguration;
             buildSettings = {
+                COPY_PHASE_STRIP = NO;
                 GENERATE_INFOPLIST_FILE = YES;
                 OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings");
                 PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.uitests;
@@ -321,6 +322,7 @@
         B90000000000000000000002 /* Release */ = {
             isa = XCBuildConfiguration;
             buildSettings = {
+                COPY_PHASE_STRIP = NO;
                 GENERATE_INFOPLIST_FILE = YES;
                 OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings");
                 PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.uitests;
