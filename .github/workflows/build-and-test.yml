@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Test validator
@@ -55,7 +55,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Verify warning settings for all targets
@@ -89,27 +89,18 @@ jobs:
           .github/scripts/generate-clean-images.sh generated-images both
           diff -qr "$RUNNER_TEMP/debug-images" generated-images
       - name: Upload QA corpus
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: clean-image-qa-${{ github.sha }}
           path: generated-images
           if-no-files-found: error
           retention-days: 14
-      - name: Check out iccDEV for Color Lab
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: InternationalColorConsortium/iccDEV
-          ref: 6a5b54bbb541f7cc25d133eeed0ec353926bec63
-          path: ColorLab/Dependencies/iccDEV
-          persist-credentials: false
       - name: Build Color Lab for iOS Simulator in Debug and Release
         run: |
           set -euo pipefail
-          ICCDEV_ROOT="$PWD/ColorLab/Dependencies/iccDEV" \
-            .github/scripts/strict-build.sh ColorLab/prepare.sh simulator
           for config in Debug Release; do
             .github/scripts/strict-build.sh xcodebuild build \
               -workspace 'XNU Image Tools.xcworkspace' -scheme ColorLab \
               -configuration "$config" -destination 'generic/platform=iOS Simulator' \
-              ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
+              CODE_SIGNING_ALLOWED=NO
           done

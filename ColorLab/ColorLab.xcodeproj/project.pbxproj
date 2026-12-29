@@ -80,6 +80,7 @@
             isa = PBXNativeTarget;
             buildConfigurationList = AA0000000000000000000002;
             buildPhases = (
+                A40000000000000000000004 /* Prepare Color Lab dependencies */,
                 A40000000000000000000002 /* Sources */,
                 A40000000000000000000001 /* Frameworks */,
                 A40000000000000000000003 /* Resources */,
@@ -129,6 +130,30 @@
             runOnlyForDeploymentPostprocessing = 0;
         };
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+        A40000000000000000000004 /* Prepare Color Lab dependencies */ = {
+            isa = PBXShellScriptBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            inputPaths = ("$(SRCROOT)/prepare.sh");
+            name = "Prepare Color Lab dependencies";
+            outputPaths = (
+                "$(SRCROOT)/Dependencies/PackedGpuProfile.cpp",
+                "$(SRCROOT)/Dependencies/Resources/sRGB_D65_MAT.icc",
+                "$(SRCROOT)/Dependencies/Resources/sRGB_v4_ICC_preference.icc",
+                "$(SRCROOT)/Dependencies/Resources/RGB8.icc",
+                "$(SRCROOT)/Dependencies/Resources/ICC-License.txt",
+                "$(SRCROOT)/Dependencies/Resources/TIFF-License.txt",
+                "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/include",
+                "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/lib/libIccProfLib2-static.a",
+                "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/lib/libtiff.a",
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "exec /usr/bin/env -i HOME=\"$HOME\" PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin:/Applications/CMake.app/Contents/bin TMPDIR=\"$TMPDIR\" DEVELOPER_DIR=\"$DEVELOPER_DIR\" ICCDEV_ROOT=\"$ICCDEV_ROOT\" COLORLAB_BUILD_DIR=\"$PROJECT_DERIVED_FILE_DIR/Native\" \"$SRCROOT/prepare.sh\" \"$PLATFORM_NAME\"\n";
+        };
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
         A40000000000000000000002 /* Sources */ = {

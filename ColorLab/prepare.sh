@@ -3,17 +3,53 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-icc=$(cd "${ICCDEV_ROOT:-../../iccDEV}" && pwd)
 out=${COLORLAB_BUILD_DIR:-"$PWD/build"}
 jobs=${JOBS:-$(sysctl -n hw.ncpu)}
 case "${1:-both}" in
+    iphonesimulator) targets=(simulator) ;;
+    iphoneos) targets=(device) ;;
     simulator|device) targets=("$1") ;;
     both) targets=(simulator device) ;;
     *) echo "Usage: $0 [simulator|device|both]" >&2; exit 2 ;;
 esac
+
+mkdir -p "$out"
+icc=${ICCDEV_ROOT:-"$out/iccDEV"}
+if [[ -z ${ICCDEV_ROOT:-} && ! -d "$icc" ]]; then
+    # Only the benchmark and preview inputs are needed from Testing.
+    echo "Fetching iccDEV for Color Lab"
+    export GIT_TERMINAL_PROMPT=0
+    checkout=$(mktemp -d "$out/iccDEV.XXXXXXXX")
+    trap 'rm -rf "$checkout"' EXIT
+    git clone --quiet --depth 1 --no-tags --branch ci-cpu-gpu-support --filter=blob:none \
+        --no-checkout https://github.com/InternationalColorConsortium/iccDEV.git "$checkout"
+    git -C "$checkout" sparse-checkout set --no-cone '/*' '!/Testing/*' \
+        '/Testing/CLUT/avx2-3d-8-output.xml' '/Testing/sRGB_v4_ICC_preference.icc' \
+        '/Testing/ApplyDataFiles/test-profiles/sRGB_D65_MAT.icc'
+    git -C "$checkout" checkout --quiet
+    mv "$checkout" "$icc"
+    trap - EXIT
+fi
 if [[ ! -f "$icc/Tools/CmdLine/IccApplyProfiles/PackedGpuProfile.cpp" ]]; then
     echo "Set ICCDEV_ROOT to an iccDEV checkout with ci-cpu-gpu-support." >&2
     exit 1
+fi
+
+# On an Xcode-only Mac, use a private copy of Kitware's signed CMake app.
+if ! cmake --version 2>/dev/null | awk -F'[ .]' 'NR==1 {ok = $3 > 3 || ($3 == 3 && $4 >= 24)} END {exit !ok}'; then
+    version=3.31.10
+    package="cmake-$version-macos-universal"
+    app="$out/$package/CMake.app"
+    if [[ ! -x "$app/Contents/bin/cmake" ]]; then
+        echo "Fetching CMake $version for Color Lab"
+        base="https://github.com/Kitware/CMake/releases/download/v$version"
+        curl -fsSL --proto '=https' --retry 3 "$base/$package.tar.gz" -o "$out/$package.tar.gz"
+        tar -xzf "$out/$package.tar.gz" -C "$out"
+        rm -f "$out/$package.tar.gz"
+    fi
+    codesign --verify --deep --strict \
+        -R='anchor apple generic and identifier "org.cmake.cmake" and certificate leaf[subject.OU] = "W38PE5Y733"' "$app"
+    export PATH="$app/Contents/bin:$PATH"
 fi
 
 # Build the native XML converter separately from the iOS static library.
@@ -48,7 +84,7 @@ for target in "${targets[@]}"; do
     sdk=iphoneos
     if [[ "$target" == simulator ]]; then sdk=iphonesimulator; fi
     core="$out/$target/core"
-    cmake --preset "apple-ios-$target-core" -S "$icc/Build/Cmake" -B "$core" \
+    cmake --preset "apple-ios-$target-core" -G "Unix Makefiles" -S "$icc/Build/Cmake" -B "$core" \
         -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
         -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 -DICCDEV_ENABLE_APPLE_NEON=ON
     cmake --build "$core" --target IccProfLib2-static --config Release --parallel "$jobs"
@@ -62,7 +98,7 @@ for target in "${targets[@]}"; do
     # Use the matching iOS SDK's zlib. No host codec libraries or TIFF tools.
     sdkroot=$(xcrun --sdk "$sdk" --show-sdk-path)
     lib="$out/$target/$tiff"
-    cmake -S "$out/$tiff" -B "$lib" -G Ninja \
+    cmake -S "$out/$tiff" -B "$lib" -G "Unix Makefiles" \
         -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
         -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$sdkroot" \
         -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \

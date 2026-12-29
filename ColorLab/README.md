@@ -1,25 +1,18 @@
 # XNU Color Lab
 
-Color Lab is an iPhone and iPad app for iOS 17 or later. On an Apple Silicon
-Mac with Xcode 16 or newer, CMake 3.24 or newer and Ninja, start in the
-xnuimagetools root.
-If you already have a checkout of iccDEV's `ci-cpu-gpu-support` branch, set
-`ICCDEV_ROOT` to its absolute path and skip the clone.
+Color Lab runs on iPhone and iPad with iOS 17 or later. On an Apple Silicon
+Mac with Xcode 16 or newer, open `XNU Image Tools.xcworkspace`, select
+**ColorLab**, choose a simulator and click **Run**. For a physical device,
+select your development team in **Signing & Capabilities**.
 
-```sh
-git clone --branch ci-cpu-gpu-support https://github.com/InternationalColorConsortium/iccDEV.git ../iccDEV
-ColorLab/prepare.sh
-open 'XNU Image Tools.xcworkspace'
-```
+The first build needs internet access. Xcode fetches iccDEV's
+`ci-cpu-gpu-support` branch and libtiff, then builds the libraries for
+the selected SDK. If CMake 3.24 or newer is missing, Xcode downloads and
+verifies a private copy. Downloads are cached in Derived Data. The ignored
+`Dependencies` folder holds the libraries, headers, profiles and licenses.
 
-Select the `ColorLab` scheme. For a device, select your development team in
-Signing & Capabilities. Preparation builds both arm64 cores by default.
-Pass `simulator` or `device` to build one. Rerun it after changing iccDEV.
-Preparation downloads a pinned libtiff release from OSGeo, checks its SHA-256
-and builds it for each SDK using the system zlib. The ignored Dependencies
-folder holds the libraries, headers, table reader, profiles and licenses.
-The `build-and-test` workflow builds the simulator app in Debug and Release
-on pushes, pull requests and manual runs.
+To build against a local iccDEV checkout, set `ICCDEV_ROOT` to its absolute
+path and run `ColorLab/prepare.sh` from the repository root.
 
 ## Studio
 

@@ -11,6 +11,14 @@ manifested corpus in one of three explicit modes:
 - `with`: valid ICC-bearing files only.
 - `both`: both sets; this is the default.
 
+## Open in Xcode
+
+On an Apple Silicon Mac, choose **Code > Open in Xcode** and open
+`XNU Image Tools.xcworkspace`. Select **ColorLab**, choose an iPhone or
+iPad simulator and click **Run**. The first build needs internet access.
+Xcode prepares the native libraries and color profiles automatically.
+For a physical device, select your team in **Signing & Capabilities**.
+
 ## Generate and validate locally
 
 macOS with Xcode is required. No third-party Python packages are needed.
@@ -53,8 +61,7 @@ actually unprofiled.
 ## Projects
 
 - [XNU Color Lab](ColorLab/README.md) combines an iPhone and iPad ICC preview,
-  an editable 3D LUT and a CPU versus Metal benchmark. Prepare iccDEV before
-  building the `ColorLab` scheme.
+  an editable 3D LUT and a CPU versus Metal benchmark.
 - `XNU Image Generator for iOS`: canonical iOS/iPadOS and Mac Catalyst generator.
 - `XNU Image Generator for Watch`: deterministic, unprofiled watchOS generator.
 - `XNU Image Tools.xcworkspace`: opens all three projects.
