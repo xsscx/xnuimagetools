@@ -6,6 +6,7 @@
     objects = {
 
 /* Begin PBXBuildFile section */
+        C10000000000000000000001 /* Samples in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008; };
         A10000000000000000000001 /* PackedGpuProfile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
         A10000000000000000000002 /* sRGB_D65_MAT.icc in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002; };
         A10000000000000000000003 /* sRGB_v4_ICC_preference.icc in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003; };
@@ -15,7 +16,26 @@
         A10000000000000000000008 /* Samples in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+        C10000000000000000000002 = {
+            isa = PBXContainerItemProxy;
+            containerPortal = A70000000000000000000001 /* Project object */;
+            proxyType = 1;
+            remoteGlobalIDString = C60000000000000000000001;
+            remoteInfo = LabReceiver;
+        };
+        B10000000000000000000001 = {
+            isa = PBXContainerItemProxy;
+            containerPortal = A70000000000000000000001 /* Project object */;
+            proxyType = 1;
+            remoteGlobalIDString = A60000000000000000000001;
+            remoteInfo = ColorLab;
+        };
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+        C20000000000000000000001 /* LabReceiver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LabReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        B20000000000000000000001 /* ColorLabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColorLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
         A20000000000000000000001 /* PackedGpuProfile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PackedGpuProfile.cpp; sourceTree = "<group>"; };
         A20000000000000000000002 /* sRGB_D65_MAT.icc */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/sRGB_D65_MAT.icc; sourceTree = "<group>"; };
         A20000000000000000000003 /* sRGB_v4_ICC_preference.icc */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/sRGB_v4_ICC_preference.icc; sourceTree = "<group>"; };
@@ -27,6 +47,16 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+        C30000000000000000000001 /* TestSupport */ = {
+            isa = PBXFileSystemSynchronizedRootGroup;
+            path = TestSupport;
+            sourceTree = "<group>";
+        };
+        B30000000000000000000001 /* Tests */ = {
+            isa = PBXFileSystemSynchronizedRootGroup;
+            path = Tests;
+            sourceTree = "<group>";
+        };
         A30000000000000000000001 /* Sources */ = {
             isa = PBXFileSystemSynchronizedRootGroup;
             path = Sources;
@@ -48,6 +78,8 @@
             isa = PBXGroup;
             children = (
                 A30000000000000000000001 /* Sources */,
+                B30000000000000000000001 /* Tests */,
+                C30000000000000000000001 /* TestSupport */,
                 A20000000000000000000008 /* Samples */,
                 A50000000000000000000002 /* Dependencies */,
                 A50000000000000000000003 /* Products */,
@@ -69,13 +101,41 @@
         };
         A50000000000000000000003 /* Products */ = {
             isa = PBXGroup;
-            children = (A20000000000000000000006 /* ColorLab.app */);
+            children = (
+                A20000000000000000000006 /* ColorLab.app */,
+                B20000000000000000000001 /* ColorLabUITests.xctest */,
+                C20000000000000000000001 /* LabReceiver.app */,
+            );
             name = Products;
             sourceTree = "<group>";
         };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+        C60000000000000000000001 /* LabReceiver */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = CA0000000000000000000001;
+            buildPhases = (C40000000000000000000001 /* Sources */, C40000000000000000000002 /* Resources */);
+            buildRules = ();
+            dependencies = (C50000000000000000000002 /* ColorLab */);
+            fileSystemSynchronizedGroups = (C30000000000000000000001 /* TestSupport */);
+            name = LabReceiver;
+            productName = LabReceiver;
+            productReference = C20000000000000000000001 /* LabReceiver.app */;
+            productType = "com.apple.product-type.application";
+        };
+        B60000000000000000000001 /* ColorLabUITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = BA0000000000000000000001;
+            buildPhases = (B40000000000000000000001 /* Sources */);
+            buildRules = ();
+            dependencies = (B50000000000000000000001 /* ColorLab */, C50000000000000000000001 /* LabReceiver */);
+            fileSystemSynchronizedGroups = (B30000000000000000000001 /* Tests */);
+            name = ColorLabUITests;
+            productName = ColorLabUITests;
+            productReference = B20000000000000000000001 /* ColorLabUITests.xctest */;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
         A60000000000000000000001 /* ColorLab */ = {
             isa = PBXNativeTarget;
             buildConfigurationList = AA0000000000000000000002;
@@ -111,11 +171,21 @@
             productRefGroup = A50000000000000000000003 /* Products */;
             projectDirPath = "";
             projectRoot = "";
-            targets = (A60000000000000000000001 /* ColorLab */);
+            targets = (
+                A60000000000000000000001 /* ColorLab */,
+                B60000000000000000000001 /* ColorLabUITests */,
+                C60000000000000000000001 /* LabReceiver */,
+            );
         };
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+        C40000000000000000000002 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (C10000000000000000000001 /* Samples in Resources */);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
         A40000000000000000000003 /* Resources */ = {
             isa = PBXResourcesBuildPhase;
             buildActionMask = 2147483647;
@@ -156,6 +226,18 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+        C40000000000000000000001 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        B40000000000000000000001 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
         A40000000000000000000002 /* Sources */ = {
             isa = PBXSourcesBuildPhase;
             buildActionMask = 2147483647;
@@ -164,7 +246,91 @@
         };
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+        C50000000000000000000002 /* ColorLab */ = {
+            isa = PBXTargetDependency;
+            target = A60000000000000000000001 /* ColorLab */;
+            targetProxy = B10000000000000000000001;
+        };
+        C50000000000000000000001 /* LabReceiver */ = {
+            isa = PBXTargetDependency;
+            target = C60000000000000000000001 /* LabReceiver */;
+            targetProxy = C10000000000000000000002;
+        };
+        B50000000000000000000001 /* ColorLab */ = {
+            isa = PBXTargetDependency;
+            target = A60000000000000000000001 /* ColorLab */;
+            targetProxy = B10000000000000000000001;
+        };
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+        C90000000000000000000001 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = Receiver.plist;
+                INFOPLIST_KEY_CFBundleDisplayName = LabReceiver;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/lib");
+                OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings", "-ltiff", "-lz");
+                SWIFT_OBJC_BRIDGING_HEADER = TestSupport/TestTIFF.h;
+                SYSTEM_HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/include");
+                PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.receiver;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SKIP_INSTALL = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Debug;
+        };
+        C90000000000000000000002 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = Receiver.plist;
+                INFOPLIST_KEY_CFBundleDisplayName = LabReceiver;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/lib");
+                OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings", "-ltiff", "-lz");
+                SWIFT_OBJC_BRIDGING_HEADER = TestSupport/TestTIFF.h;
+                SYSTEM_HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/Dependencies/$(PLATFORM_NAME)/include");
+                PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.receiver;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SKIP_INSTALL = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Release;
+        };
+        B90000000000000000000001 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings");
+                PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.uitests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                TEST_TARGET_NAME = ColorLab;
+            };
+            name = Debug;
+        };
+        B90000000000000000000002 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                OTHER_LDFLAGS = ("$(inherited)", "-Wl,-fatal_warnings");
+                PRODUCT_BUNDLE_IDENTIFIER = cx.srd.xnucolorlab.uitests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                TEST_TARGET_NAME = ColorLab;
+            };
+            name = Release;
+        };
         A90000000000000000000001 /* Debug */ = {
             isa = XCBuildConfiguration;
             buildSettings = {
@@ -276,6 +442,18 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+        CA0000000000000000000001 /* Build configuration list for PBXNativeTarget "LabReceiver" */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (C90000000000000000000001, C90000000000000000000002);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        BA0000000000000000000001 /* Build configuration list for PBXNativeTarget "ColorLabUITests" */ = {
+            isa = XCConfigurationList;
+            buildConfigurations = (B90000000000000000000001, B90000000000000000000002);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
         AA0000000000000000000001 /* Build configuration list for PBXProject "ColorLab" */ = {
             isa = XCConfigurationList;
             buildConfigurations = (A90000000000000000000001, A90000000000000000000002);

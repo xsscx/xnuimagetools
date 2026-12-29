@@ -27,7 +27,12 @@ struct SpectrumFile: Transferable, Hashable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .tiff) { $0.data }
-            .suggestedFileName { $0.name }
+            .suggestedFileName { file in
+                // Files appends .tiff if the suggested name ends in the alternate .tif suffix.
+                let name = file.name as NSString
+                guard name.pathExtension.lowercased() == "tif" else { return file.name }
+                return name.deletingPathExtension + ".tiff"
+            }
     }
 
     static func read(_ url: URL) throws -> Self {

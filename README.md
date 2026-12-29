@@ -69,9 +69,14 @@ actually unprofiled.
 
 ## Tests
 
+Select the **ColorLab** scheme and an English-language iPhone or iPad
+simulator, then choose **Product > Test** (Command-U). Use a disposable
+simulator for the [Photos, Files and clipboard cases](ColorLab/README.md#xctest).
+
 All Xcode targets treat Swift, Clang, Metal and linker warnings as errors in
-Debug and Release. CI checks the effective settings, builds both configurations
-and compares the two Catalyst output directories byte for byte.
+Debug and Release. CI checks the effective settings, builds the apps and
+XCTest targets in both configurations, and compares the two Catalyst output
+directories byte for byte. Run the interactive tests locally.
 
 ```sh
 python3 -m unittest contrib/scripts/test_validate_generated_images.py

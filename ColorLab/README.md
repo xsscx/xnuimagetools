@@ -144,6 +144,28 @@ use temporary storage. For repeatable local QA, copy inputs to
 `--open photo.tiff look.cube`. The app reads the named files in order and
 writes to `Documents/Preview`. Use the JSON report as the completion marker.
 
+## XCTest
+
+Open the workspace, select **ColorLab** and a fresh English-language iPhone
+or iPad simulator, then press **Command-U**. Use the Test navigator to run a
+single case. The tests use the included samples and render the Sunset chart.
+No personal images or preloaded Files folders are needed.
+
+The simulator-only Photos and Files cases reset the app's Photos permission,
+add images to Photos, save files, and copy an ICC profile and a JSON report.
+Use a disposable simulator with clipboard sharing disabled if you want to
+keep the Mac clipboard unchanged. The test helper LabReceiver provides local
+Files samples and checks the pasted ICC against the report. The gesture
+case opens the GitHub project link and returns to Color Lab.
+
+For device tests, select your signing team for **ColorLab**, **ColorLabUITests**
+and **LabReceiver**. The helper is a test dependency only. Tests relaunch
+Color Lab and discard unsaved edits. Use the gesture, Spectrum or performance
+cases for profiling. Set
+`LAB_PROFILE_SECONDS` under **Run > Arguments > Environment Variables** to
+pause at the profiling checkpoints for Instruments. The shared Test action
+inherits the Run environment.
+
 ## Benchmark
 
 Run the benchmark in the app or launch with `--benchmark`. The CPU runs the

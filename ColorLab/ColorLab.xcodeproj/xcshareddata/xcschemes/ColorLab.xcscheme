@@ -7,7 +7,13 @@
             </BuildActionEntry>
         </BuildActionEntries>
     </BuildAction>
-    <TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES"/>
+    <TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES">
+        <Testables>
+            <TestableReference skipped="NO" parallelizable="NO">
+                <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B60000000000000000000001" BuildableName="ColorLabUITests.xctest" BlueprintName="ColorLabUITests" ReferencedContainer="container:ColorLab.xcodeproj"/>
+            </TestableReference>
+        </Testables>
+    </TestAction>
     <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
         <BuildableProductRunnable runnableDebuggingMode="0">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A60000000000000000000001" BuildableName="ColorLab.app" BlueprintName="ColorLab" ReferencedContainer="container:ColorLab.xcodeproj"/>

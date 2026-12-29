@@ -95,11 +95,11 @@ jobs:
           path: generated-images
           if-no-files-found: error
           retention-days: 14
-      - name: Build Color Lab for iOS Simulator in Debug and Release
+      - name: Build Color Lab and its XCTest suite for iOS Simulator in Debug and Release
         run: |
           set -euo pipefail
           for config in Debug Release; do
-            .github/scripts/strict-build.sh xcodebuild build \
+            .github/scripts/strict-build.sh xcodebuild build-for-testing \
               -workspace 'XNU Image Tools.xcworkspace' -scheme ColorLab \
               -configuration "$config" -destination 'generic/platform=iOS Simulator' \
               CODE_SIGNING_ALLOWED=NO
