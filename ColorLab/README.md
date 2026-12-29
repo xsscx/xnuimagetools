@@ -151,6 +151,13 @@ or iPad simulator, then press **Command-U**. Use the Test navigator to run a
 single case. The tests use the included samples and render the Sunset chart.
 No personal images or preloaded Files folders are needed.
 
+The **build-and-test** workflow runs the full Debug suite on a fresh iPhone
+and a fresh iPad simulator. Tests run serially within each job to keep Photos,
+Files and clipboard operations separate. Each job checks for missing, skipped
+or failed cases. Download the corresponding **ColorLab-XCTest** artifact and
+open `ColorLab.xcresult` in Xcode to inspect screenshots, metrics and failures.
+Results and logs are retained for 14 days.
+
 The simulator-only Photos and Files cases reset the app's Photos permission,
 add images to Photos, save files, and copy an ICC profile and a JSON report.
 Use a disposable simulator with clipboard sharing disabled if you want to

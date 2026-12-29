@@ -51,6 +51,64 @@ jobs:
           if failed:
               raise SystemExit("Retired generation behavior is present")
 
+  color-lab-tests:
+    name: Color Lab XCTest (${{ matrix.family }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - family: iPhone
+            device: iPhone-16-Pro-Max
+          - family: iPad
+            device: iPad-Pro-13-inch-M4-8GB
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create a fresh simulator and build the test runner
+        id: build
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          id=$(xcrun simctl create 'Color Lab ${{ matrix.family }}' \
+            'com.apple.CoreSimulator.SimDeviceType.${{ matrix.device }}')
+          xcrun simctl boot "$id"
+          destination="platform=iOS Simulator,arch=$(uname -m),id=$id"
+          echo "DESTINATION=$destination" >> "$GITHUB_ENV"
+          .github/scripts/strict-build.sh xcodebuild build-for-testing \
+            -workspace 'XNU Image Tools.xcworkspace' -scheme ColorLab \
+            -configuration Debug -destination "$destination" \
+            2>&1 | tee "$RUNNER_TEMP/results/build.log"
+          xcrun simctl bootstatus "$id"
+      - name: Run the full Color Lab suite
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -workspace 'XNU Image Tools.xcworkspace' -scheme ColorLab \
+            -configuration Debug -destination "$DESTINATION" \
+            -parallel-testing-enabled NO -testLanguage en -testRegion US \
+            -resultBundlePath "$RUNNER_TEMP/results/ColorLab.xcresult" \
+            2>&1 | tee "$RUNNER_TEMP/results/test.log" | \
+            sed -n '/^Test Case /p; /error:/p; /Executed .* tests/p; /\*\* TEST/p'
+      - name: Check every XCTest result
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          xcrun xcresulttool get test-results tests \
+            --path "$RUNNER_TEMP/results/ColorLab.xcresult" > "$RUNNER_TEMP/results/tests.json"
+          python3 -W error .github/scripts/check-xctests.py "$RUNNER_TEMP/results/tests.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload XCTest results and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ColorLab-XCTest-${{ matrix.family }}-${{ github.sha }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 14
+
   build-and-generate:
     runs-on: macos-latest
     timeout-minutes: 30

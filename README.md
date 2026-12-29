@@ -76,7 +76,8 @@ simulator for the [Photos, Files and clipboard cases](ColorLab/README.md#xctest)
 All Xcode targets treat Swift, Clang, Metal and linker warnings as errors in
 Debug and Release. CI checks the effective settings, builds the apps and
 XCTest targets in both configurations, and compares the two Catalyst output
-directories byte for byte. Run the interactive tests locally.
+directories byte for byte. Separate iPhone and iPad simulator jobs each run
+the full Debug XCTest suite and publish an Xcode result bundle and logs.
 
 ```sh
 python3 -m unittest contrib/scripts/test_validate_generated_images.py
