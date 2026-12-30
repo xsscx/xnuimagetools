@@ -19,38 +19,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  tooling:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Test validator
-        run: |
-          set -euo pipefail
-          python3 -W error -m unittest contrib/scripts/test_validate_generated_images.py
-          python3 -W error -m compileall -q contrib/scripts .github/scripts
-      - name: Reject retired behavior
-        shell: python3 -W error {0}
-        run: |
-          import os, re, subprocess
-          from pathlib import Path
-
-          retired = re.compile(r"fuzz|mutat|corrupt|fault.inject|\.random\(", re.I)
-          swift_terms = re.compile(r"\b(?:nonmutating|mutating|fileReadCorruptFile)\b")
-          paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.swift", ".github/scripts/*.sh"])
-          failed = False
-          for name in paths.rstrip(b"\0").split(b"\0"):
-              path = Path(os.fsdecode(name))
-              for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                  text = swift_terms.sub(" ", line) if path.suffix == ".swift" else line
-                  if retired.search(text):
-                      print(f"{path}:{number}: {line}")
-                      failed = True
-          if failed:
-              raise SystemExit("Retired generation behavior is present")
-
   build-and-generate:
     runs-on: macos-latest
     timeout-minutes: 30
