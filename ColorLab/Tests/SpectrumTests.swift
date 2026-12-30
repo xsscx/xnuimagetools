@@ -151,8 +151,14 @@ import XCTest
         ready()
         let band = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Band '")).firstMatch
         let middle = Int(band.label.split(separator: " ").dropFirst().first ?? "") ?? -1
-        XCTAssertTrue((39...43).contains(middle), band.label)
-        studio("\(middle) of 81")
+        // XCTest drags by screen coordinates. Use discrete steps to verify the exact midpoint.
+        guard (37...45).contains(middle) else { return XCTFail(band.label) }
+        for current in stride(from: middle, to: 41, by: middle < 41 ? 1 : -1) {
+            studio("\(current) of 81")
+            let stepper = app.steppers["Channel \(current) of 81"].firstMatch
+            stepper.buttons.element(boundBy: current < 41 ? 1 : 0).tap()
+        }
+        studio("41 of 81")
         slider.adjust(toNormalizedSliderPosition: 1)
         ready()
         if band.label.hasPrefix("Band 80 ") {

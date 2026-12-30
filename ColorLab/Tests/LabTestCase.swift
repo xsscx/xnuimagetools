@@ -42,9 +42,12 @@ class LabTestCase: XCTestCase {
         ready(control)
         for _ in 0..<7 {
             if control.isHittable { return }
-            let below = control.frame.midY > app.frame.midY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: below ? 0.88 : 0.55))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: below ? 0.55 : 0.88))
+            // On compact screens the preview is pinned above the scrolling controls.
+            let viewport = app.scrollViews.firstMatch
+            let region = viewport.exists ? viewport : app
+            let below = control.frame.midY > region.frame.midY
+            let start = region.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: below ? 0.78 : 0.35))
+            let end = region.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: below ? 0.35 : 0.78))
             start.press(forDuration: 0.08, thenDragTo: end)
         }
         XCTAssertTrue(control.isHittable, "Cannot reach \(control)")

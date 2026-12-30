@@ -71,7 +71,10 @@ import XCTest
         sheet("Edited PNG", action: "Copy")
         tap("Appearance and project links")
         tap("XNU Image Tools")
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+        // iOS may suspend the app before XCTest observes the browser handoff.
+        if !app.wait(for: .runningBackground, timeout: 5) {
+            XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 5))
+        }
         app.activate()
         ready()
         mark("PROFILE END")

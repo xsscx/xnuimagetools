@@ -78,9 +78,21 @@ import XCTest
                 browseTaps += 1
             }
         }
-        XCTAssertTrue(file.exists, filename)
-        file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
-        if app.buttons["Open"].firstMatch.exists { press("Open") }
+        guard file.exists else { return XCTFail("Missing file: " + filename) }
+        // The thumbnail can change its hit area while Files generates a preview.
+        // Use the cell's accessibility activation point and wait for the picker to close.
+        let cancel = app.buttons["Cancel"].firstMatch
+        let open = app.buttons["Open"].firstMatch
+        file.tap()
+        if !file.waitForNonExistence(timeout: 3), file.isHittable {
+            if open.exists && open.isEnabled && open.isHittable {
+                open.tap()
+            } else {
+                file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+            }
+        }
+        XCTAssertTrue(file.waitForNonExistence(timeout: 12), "Files did not open " + filename)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 12), "Files did not dismiss for " + filename)
     }
 
     private func start() {
