@@ -17,7 +17,7 @@ import XCTest
 
     private func adjust(_ values: [CGFloat]) {
         let slider = app.sliders["Exposure"].firstMatch
-        reveal(slider)
+        reveal(slider, fullyVisible: true)
         for value in values {
             let before = slider.value as? String
             mark("slider \(value)")

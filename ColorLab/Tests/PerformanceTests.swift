@@ -40,7 +40,7 @@ import XCTest
         print("READY edited")
         let exposure = app.sliders["Exposure"].firstMatch
         ready(exposure)
-        reveal(exposure)
+        reveal(exposure, fullyVisible: true)
         let initial = exposure.value as? String
         exposure.adjust(toNormalizedSliderPosition: 0.37)
         ready()

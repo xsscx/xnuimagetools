@@ -38,19 +38,22 @@ class LabTestCase: XCTestCase {
     }
 
     // Drag near the scroll view edge to avoid moving a slider.
-    func reveal(_ control: XCUIElement) {
+    func reveal(_ control: XCUIElement, fullyVisible: Bool = false) {
         ready(control)
+        // A clipped slider can be hittable while its thumb is behind the pinned preview.
+        let viewport = app.scrollViews.firstMatch
+        let region = viewport.exists ? viewport : app
+        func reachable() -> Bool {
+            control.isHittable && (!fullyVisible || region.frame.contains(control.frame))
+        }
         for _ in 0..<7 {
-            if control.isHittable { return }
-            // On compact screens the preview is pinned above the scrolling controls.
-            let viewport = app.scrollViews.firstMatch
-            let region = viewport.exists ? viewport : app
+            if reachable() { return }
             let below = control.frame.midY > region.frame.midY
             let start = region.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: below ? 0.78 : 0.35))
             let end = region.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: below ? 0.35 : 0.78))
             start.press(forDuration: 0.08, thenDragTo: end)
         }
-        XCTAssertTrue(control.isHittable, "Cannot reach \(control)")
+        XCTAssertTrue(reachable(), "Cannot reach \(control)")
     }
 
     func capture(_ name: String) {
