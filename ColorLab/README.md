@@ -6,7 +6,7 @@ Mac with Xcode 16 or newer, open `XNU Image Tools.xcworkspace`, select
 select your development team in **Signing & Capabilities**.
 
 The first build needs internet access. Xcode fetches iccDEV's
-`ci-cpu-gpu-support` branch and libtiff, then builds the libraries for
+default branch and libtiff, then builds the libraries for
 the selected SDK. If CMake 3.24 or newer is missing, Xcode downloads and
 verifies a private copy. Downloads are cached in Derived Data. The ignored
 `Dependencies` folder holds the libraries, headers, profiles and licenses.

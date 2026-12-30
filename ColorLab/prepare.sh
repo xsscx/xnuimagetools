@@ -21,7 +21,7 @@ if [[ -z ${ICCDEV_ROOT:-} && ! -d "$icc" ]]; then
     export GIT_TERMINAL_PROMPT=0
     checkout=$(mktemp -d "$out/iccDEV.XXXXXXXX")
     trap 'rm -rf "$checkout"' EXIT
-    git clone --quiet --depth 1 --no-tags --branch ci-cpu-gpu-support --filter=blob:none \
+    git clone --quiet --depth 1 --no-tags --filter=blob:none \
         --no-checkout https://github.com/InternationalColorConsortium/iccDEV.git "$checkout"
     git -C "$checkout" sparse-checkout set --no-cone '/*' '!/Testing/*' \
         '/Testing/CLUT/avx2-3d-8-output.xml' '/Testing/sRGB_v4_ICC_preference.icc' \
@@ -31,7 +31,7 @@ if [[ -z ${ICCDEV_ROOT:-} && ! -d "$icc" ]]; then
     trap - EXIT
 fi
 if [[ ! -f "$icc/Tools/CmdLine/IccApplyProfiles/PackedGpuProfile.cpp" ]]; then
-    echo "Set ICCDEV_ROOT to an iccDEV checkout with ci-cpu-gpu-support." >&2
+    echo "Set ICCDEV_ROOT to an iccDEV checkout containing IccApplyProfiles/PackedGpuProfile.cpp." >&2
     exit 1
 fi
 
