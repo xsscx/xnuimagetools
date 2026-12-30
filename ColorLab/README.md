@@ -146,17 +146,21 @@ writes to `Documents/Preview`. Use the JSON report as the completion marker.
 
 ## XCTest
 
-Open the workspace, select **ColorLab** and a fresh English-language iPhone
-or iPad simulator, then press **Command-U**. Use the Test navigator to run a
+Open the workspace, select **ColorLab** and an English-language iPhone
+or iPad (device or simulator), then press **Command-U**. Use the Test navigator to run a
 single case. The tests use the included samples and render the Sunset chart.
 No personal images or preloaded Files folders are needed.
 
-The simulator-only Photos and Files cases reset the app's Photos permission,
-add images to Photos, save files, and copy an ICC profile and a JSON report.
-Use a disposable simulator with clipboard sharing disabled if you want to
-keep the Mac clipboard unchanged. The test helper LabReceiver provides local
-Files samples and checks the pasted ICC against the report. The gesture
-case opens the GitHub project link and returns to Color Lab.
+The full suite resets Color Lab's Photos permission, tests granting and
+denying add-only access, and adds nine sample images to Photos. The Files
+tests use **LabReceiver** under **On My iPhone** or **On My iPad**. Each run
+creates a separate `Lab-*` folder for samples and exports. Remove those folders
+and test images when finished. The tests never replace existing exports.
+
+LabReceiver checks the copied ICC profile against the render report. Both
+copy actions replace the clipboard. Use a disposable simulator with clipboard
+sharing disabled to avoid changing the Mac clipboard. The gesture test opens
+the GitHub project link and returns to Color Lab.
 
 For device tests, select your signing team for **ColorLab**, **ColorLabUITests**
 and **LabReceiver**. The helper is a test dependency only. Tests relaunch

@@ -70,8 +70,9 @@ actually unprofiled.
 ## Tests
 
 Select the **ColorLab** scheme and an English-language iPhone or iPad
-simulator, then choose **Product > Test** (Command-U). Use a disposable
-simulator for the [Photos, Files and clipboard cases](ColorLab/README.md#xctest).
+(device or simulator), then choose **Product > Test** (Command-U).
+Review [device signing and test side effects](ColorLab/README.md#xctest)
+before running the Photos, Files and clipboard cases.
 
 All Xcode targets treat Swift, Clang, Metal and linker warnings as errors in
 Debug and Release. CI checks the effective settings, builds the apps in

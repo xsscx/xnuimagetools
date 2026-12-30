@@ -270,6 +270,7 @@
             buildSettings = {
                 GENERATE_INFOPLIST_FILE = YES;
                 INFOPLIST_FILE = Receiver.plist;
+                "INFOPLIST_FILE[sdk=iphoneos*]" = ReceiverDevice.plist;
                 INFOPLIST_KEY_CFBundleDisplayName = LabReceiver;
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -290,6 +291,7 @@
             buildSettings = {
                 GENERATE_INFOPLIST_FILE = YES;
                 INFOPLIST_FILE = Receiver.plist;
+                "INFOPLIST_FILE[sdk=iphoneos*]" = ReceiverDevice.plist;
                 INFOPLIST_KEY_CFBundleDisplayName = LabReceiver;
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;

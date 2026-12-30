@@ -59,6 +59,7 @@ final class Lab {
         var showSettings = false
     }
     var photoNotice: PhotoNotice?
+    var savedPhoto: String?
 
     func saveToPhotos() {
         guard canShare, !savingPhoto, let preview else { return }
@@ -69,6 +70,7 @@ final class Lab {
         let title = preview.panel.title
         let filename = preview.panel.filename(format)
         let size = "\(preview.edited.width) x \(preview.edited.height)"
+        savedPhoto = nil
         savingPhoto = true
         Task {
             defer { savingPhoto = false }
@@ -86,8 +88,7 @@ final class Lab {
                     options.originalFilename = filename
                     PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: options)
                 }
-                photoNotice = PhotoNotice(title: "Saved to Photos",
-                                          message: "\(title) \(format.label) at \(size) pixels.")
+                savedPhoto = "\(title) \(format.label) at \(size) pixels."
             } catch {
                 let hint = format == .tiff
                     ? "Use Share to save this TIFF to Files, or choose PNG for Photos."
@@ -345,6 +346,12 @@ struct LabView: View {
             }
         }
         .preferredColorScheme(appearance)
+        // Keep the receipt visible across dismissal of the system permission prompt.
+        .safeAreaInset(edge: .bottom) {
+            if let details = lab.savedPhoto {
+                PhotoReceipt(details: details) { lab.savedPhoto = nil }
+            }
+        }
         .alert(item: $lab.photoNotice) { notice in
             if notice.showSettings, let url = URL(string: UIApplication.openSettingsURLString) {
                 return Alert(title: Text(notice.title), message: Text(notice.message),

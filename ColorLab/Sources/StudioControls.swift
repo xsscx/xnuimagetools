@@ -232,3 +232,22 @@ extension StudioView {
         }.panel().disabled(lab.loading || lab.renderError != nil)
     }
 }
+
+struct PhotoReceipt: View {
+    let details: String
+    let dismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityHidden(true)
+            VStack(alignment: .leading) {
+                Text("Saved to Photos").font(.headline)
+                Text(details).font(.subheadline)
+            }
+            Spacer()
+            Button("OK") { dismiss() }.buttonStyle(.bordered)
+        }
+        .padding().background(.regularMaterial)
+        .onAppear { AccessibilityNotification.Announcement("Saved to Photos. " + details).post() }
+    }
+}

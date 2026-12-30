@@ -1,4 +1,3 @@
-#if targetEnvironment(simulator)
 import XCTest
 
 @MainActor final class FileTests: LabTestCase {
@@ -13,11 +12,14 @@ import XCTest
         receiver.launch()
         XCTAssertTrue(receiver.staticTexts["Ready"].firstMatch.waitForExistence(timeout: 40))
         if samples {
+            #if targetEnvironment(simulator)
+            // Simulator Files can list the helper's container without opening it.
             receiver.buttons["Export samples"].firstMatch.tap()
             let save = receiver.buttons["Save"].firstMatch
             ready(save)
             save.tap()
             XCTAssertTrue(save.waitForNonExistence(timeout: 20))
+            #endif
             Self.staged = true
         }
     }
@@ -54,31 +56,45 @@ import XCTest
         app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
+    private func enterLocalFolder() {
+        let marker = app.cells[Self.folderName + ", txt"].firstMatch
+        let folder = row(Self.folderName)
+        let local = row("On My iP")
+        let browse = element("Browse")
+        let search = app.searchFields.firstMatch
+        for _ in 0..<10 {
+            if marker.waitForExistence(timeout: 1) { return }
+            if folder.exists && folder.isHittable {
+                folder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+                continue
+            }
+            #if !targetEnvironment(simulator)
+            let receiverFolder = row("LabReceiver")
+            if receiverFolder.exists && receiverFolder.isHittable {
+                receiverFolder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+                continue
+            }
+            #endif
+            if local.exists && local.isHittable {
+                local.tap()
+            } else if app.frame.width < 600 && search.exists {
+                // Compact Files sheets can start several levels inside Downloads.
+                let origin = app.coordinate(withNormalizedOffset: .zero)
+                origin.withOffset(CGVector(dx: 40, dy: search.frame.minY - 30)).tap()
+            } else if browse.exists && browse.isHittable {
+                browse.tap()
+            }
+        }
+        XCTAssertTrue(marker.waitForExistence(timeout: 3), "Cannot find " + Self.folderName)
+    }
+
     private func pick(_ filename: String) {
         // Files puts the extension in the cell identifier and dates and sizes in the label.
         // A previous .tiff export can have the same visible stem as the .tif input.
         let name = filename as NSString
         let file = app.cells["\(name.deletingPathExtension), \(name.pathExtension)"].firstMatch
-        let folder = row(Self.folderName)
-        let local = row("On My iP")
-        let browse = element("Browse")
-        // A fresh picker can display an empty Recents view before loading its sidebar.
-        let deadline = Date().addingTimeInterval(40)
-        var browseTaps = 0
-        var selectedLocal = false
-        while !file.waitForExistence(timeout: 2), Date() < deadline {
-            if folder.exists && folder.isHittable {
-                // A grid cell includes the editable filename below its icon.
-                folder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
-            } else if !selectedLocal && local.exists && local.isHittable {
-                local.tap()
-                selectedLocal = true
-            } else if !selectedLocal && browseTaps < 2 && browse.exists && browse.isHittable {
-                browse.tap()
-                browseTaps += 1
-            }
-        }
-        guard file.exists else { return XCTFail("Missing file: " + filename) }
+        enterLocalFolder()
+        guard file.waitForExistence(timeout: 8) else { return XCTFail("Missing file: " + filename) }
         // The thumbnail can change its hit area while Files generates a preview.
         // Use the cell's accessibility activation point and wait for the picker to close.
         let cancel = app.buttons["Cancel"].firstMatch
@@ -142,8 +158,14 @@ import XCTest
         XCTAssertNotEqual(selected, "Pixel (300, 210)")
         press("Open TIFF from Files")
         let cancel = app.buttons["Cancel"].firstMatch
-        press("Cancel")
-        XCTAssertTrue(cancel.waitForNonExistence(timeout: 8))
+        if cancel.waitForExistence(timeout: 2) {
+            cancel.tap()
+        } else {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08))
+            start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+        }
+        XCTAssertTrue(app.buttons["Open TIFF from Files"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Open TIFF from Files"].firstMatch.isHittable)
         XCTAssertEqual(element("Spectrum pixel").label, selected)
         press("Studio")
         press("Spectrum")
@@ -186,6 +208,9 @@ import XCTest
             XCTAssertTrue(filename.waitForExistence(timeout: 5))
             XCTAssertEqual(filename.value as? String, expectedStem)
         }
+        #if !targetEnvironment(simulator)
+        enterLocalFolder()
+        #endif
         save.tap()
         // Keep earlier runs and any user files intact.
         let keep = app.buttons["Keep Both"].firstMatch
@@ -202,6 +227,7 @@ import XCTest
     }
 
     func testFiles() {
+        openReceiver(samples: true)
         launch()
         for kind in ["Adjustment ICC link", "Edited PNG", "Render report"] {
             ready()
@@ -214,4 +240,3 @@ import XCTest
         ready()
     }
 }
-#endif

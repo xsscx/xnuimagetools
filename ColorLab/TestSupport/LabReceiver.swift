@@ -25,10 +25,12 @@ struct LabReceiver: App {
         WindowGroup {
             VStack {
                 Text(message).accessibilityIdentifier("Result")
+                #if targetEnvironment(simulator)
                 if let folder {
                     Button("Export samples") { exporting = true }
                         .sheet(isPresented: $exporting) { SampleExporter(folder: folder) }
                 }
+                #endif
                 PasteButton(supportedContentTypes: [profile, .json]) { items in
                     guard let item = items.first else { return }
                     let type = item.hasItemConformingToTypeIdentifier(profile.identifier) ? profile : .json
@@ -55,8 +57,14 @@ struct LabReceiver: App {
     nonisolated private static func prepareSamples(_ name: String) throws -> URL {
         let files = FileManager.default
         let samples = Bundle.main.bundleURL.appending(path: "Samples")
+        #if targetEnvironment(simulator)
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString).appending(component: name)
+        #else
+        let directory = URL.documentsDirectory.appending(component: name)
+        #endif
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        // Distinguish this run from older folders with identical sample names.
+        try Data(name.utf8).write(to: directory.appending(path: name + ".txt"))
         for file in ["81-band-cows.tif", "8-channel-icon.tif", "5-channel-shirt.tif"] {
             try files.copyItem(at: samples.appending(path: file), to: directory.appending(path: file))
         }

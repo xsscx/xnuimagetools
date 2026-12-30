@@ -1,4 +1,3 @@
-#if targetEnvironment(simulator)
 import XCTest
 
 @MainActor final class PhotosTests: LabTestCase {
@@ -103,4 +102,3 @@ import XCTest
         }
     }
 }
-#endif
